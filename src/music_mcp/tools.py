@@ -7,17 +7,19 @@ from music_mcp import analysis, deezer, tracks
 MAX_TRACKS = 50
 LABEL_TEMPLATE = "This is {} music"
 TAG_GROUPS = {
-    "Genre": ["classical", "jazz", "blues", "rock", "metal", "pop", "hip hop", "electronic", "folk", "country", "reggae"],
+    "Genre": ["classical", "jazz", "blues", "rock", "metal", "pop", "rap", "electronic", "folk", "country", "reggae", "ambient", "film soundtrack"],
     "Instruments": ["piano", "acoustic guitar", "electric guitar", "drums", "synthesizer", "strings", "brass", "saxophone"],
     "Vocals": ["vocal", "instrumental"],
 }
 TAGS_SHOWN = 3
+TITLE_ONLY_NOTE = " (matched by title only)"
 IS_REFERENCE = "is the reference track"
 PREVIEW_NOTE = "Measured on the Deezer preview ({} s), not the whole track."
 
 
 def name(record: dict) -> str:
-    return f"{record['artist']} – {record['title']}"
+    matched = f"{record['artist']} – {record['title']}"
+    return matched + TITLE_ONLY_NOTE if record["title_only"] else matched
 
 
 def tag_probabilities(audio: np.ndarray, labels: np.ndarray, scale: float) -> np.ndarray:

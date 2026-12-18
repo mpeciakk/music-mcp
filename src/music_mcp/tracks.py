@@ -12,4 +12,4 @@ def lookup(track: str) -> dict:
             **analysis.analyse(deezer.download(match["preview"])),
         }
         cache.store(record)
-    return record
+    return {**record, "title_only": match["title_only"]}

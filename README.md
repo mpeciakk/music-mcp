@@ -4,7 +4,7 @@ Serwer MCP, przez który asystent (Claude Code) pyta o brzmienie utworu. Audio t
 
 ## Narzędzia
 
-Utwór to napis „wykonawca – tytuł”. Odpowiedź pokazuje, który utwór Deezer dopasował; bywa to remaster albo inna wersja.
+Utwór to napis „wykonawca – tytuł”. Odpowiedź pokazuje, który utwór Deezer dopasował. Wykonawcę wyznacza pierwszy wynik z podglądem; spośród jego nagrań w pierwszych pięciu wynikach wygrywa to, którego dopiski w nawiasie zgadzają się z zapytaniem: bez „(Live)” w zapytaniu wersja studyjna przed koncertową, z „(Edit)” w zapytaniu wersja „(Edit)”. Dopiski „(feat. …)” i „(Remastered …)” nie liczą się jako inna wersja. Gdy każde nagranie ma niechciany dopisek, zostaje pierwsze. Gdy zapytanie nie zwraca nic, serwer szuka samym tytułem i oznacza wynik dopiskiem `(matched by title only)`: wykonawca może wtedy być inny.
 
 | Narzędzie | Parametry | Wynik |
 |---|---|---|

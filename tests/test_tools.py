@@ -8,11 +8,12 @@ from mcp.server.mcpserver.exceptions import ToolError
 from music_mcp import analysis, deezer, tools, tracks
 
 LIBRARY = {
-    "seed": {"id": 1, "artist": "Seed", "title": "Song", "embedding": [1.0, 0.0]},
-    "near": {"id": 2, "artist": "Near", "title": "Song (Remastered)", "embedding": [0.8, 0.6]},
-    "far": {"id": 3, "artist": "Far", "title": "Song", "embedding": [0.0, 1.0]},
-    "opposite": {"id": 4, "artist": "Opposite", "title": "Song", "embedding": [-1.0, 0.0]},
-    "near (live)": {"id": 2, "artist": "Near", "title": "Song (Remastered)", "embedding": [0.8, 0.6]},
+    "seed": {"id": 1, "artist": "Seed", "title": "Song", "embedding": [1.0, 0.0], "title_only": False},
+    "near": {"id": 2, "artist": "Near", "title": "Song (Remastered)", "embedding": [0.8, 0.6], "title_only": False},
+    "far": {"id": 3, "artist": "Far", "title": "Song", "embedding": [0.0, 1.0], "title_only": False},
+    "opposite": {"id": 4, "artist": "Opposite", "title": "Song", "embedding": [-1.0, 0.0], "title_only": False},
+    "by title": {"id": 5, "artist": "Someone", "title": "Else", "embedding": [0.6, 0.8], "title_only": True},
+    "near (live)": {"id": 2, "artist": "Near", "title": "Song (Remastered)", "embedding": [0.8, 0.6], "title_only": False},
 }
 
 
@@ -95,3 +96,10 @@ def test_description_ranks_by_text_embedding():
     text = tools.match_description("anything", ["seed", "near", "far"])
 
     assert ranked_names(text) == ["Far – Song", "Near – Song (Remastered)", "Seed – Song"]
+
+
+def test_match_found_by_title_only_is_marked():
+    text = tools.find_similar("seed", ["by title", "near"])
+
+    assert '2. 0.600 Someone – Else (matched by title only) (asked: "by title")' in text
+    assert "matched by title only" not in text.split("\n")[1]
