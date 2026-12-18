@@ -1,0 +1,100 @@
+# Decyzje – music-mcp
+
+## D1 – Najpierw CLAP i Essentia na CPU (2026-12-17) · accepted
+Kontekst: Claude nie przyjmuje audio; do wyboru były embeddingi CLAP-a i audio-LLM Music Flamingo na GPU.
+Decyzja: wziąć oba, zaczynając od CLAP-a (embeddingi, tagi zero-shot) i Essentii (BPM, tonacja).
+Dlaczego: Maciej: „chodzi o to czy zamisat wybierać między jednym a drugim nie wziąc obu”; „tak, ale najpierw sam CLAP + essentia (tanie, dziala od reki), flamingo dokladamy jak tamto siedzi”.
+Odrzucone: Music Flamingo w pierwszym etapie.
+Źródło: Maciej w sesji vaulta (tam D1 i D2), plan 2026-12-17-music-mcp-v1.
+
+## D2 – Osobne repo, serwer stdio w Pythonie (2026-12-17) · accepted
+Decyzja: repo `~/projects/music-mcp`, serwer MCP `music` w Pythonie uruchamiany przez `uv`, wpisany do `.mcp.json` vaulta obok `spotify`.
+Dlaczego: Maciej: „nowe repo ~/projects/music-mcp (nazwa do zmiany): osobny serwer mcp w pythonie, CLAP + essentia, podpiety do .mcp.json vaulta obok spotify”.
+Odrzucone: dopisanie do `spotify-mcp-server` (Node, a modele są w Pythonie).
+Źródło: Maciej w sesji vaulta (tam D3); nazwa serwera `music` to propozycja z planu, zatwierdzona z planem.
+
+## D3 – Utwór jako napis, luźne zapytanie do Deezera (2026-12-17) · changed by D13, D14 (wybór wyniku, brak wyników)
+Kontekst: serwer `spotify` nie zwraca ISRC; ścisłe zapytanie `artist:"…" track:"…"` nie znalazło 5 z 10 utworów w teście z notatki vaulta.
+Decyzja: utwór to napis „wykonawca – tytuł”, szukany luźnym zapytaniem; pierwszy wynik z podglądem wygrywa, a odpowiedź pokazuje dopasowanie.
+Odrzucone: ISRC albo ID Spotify jako wejście (sesja vaulta ich nie ma; potwierdzone ponownie 2026-12-19, `spotify-mcp-server` nie wypisuje `external_ids`).
+Źródło: Maciej, odpowiedź „1” w panelu sesji projektu; plan 2026-12-17-music-mcp-v1.
+
+## D4 – Audio z podglądu Deezera (2026-12-17) · accepted
+Decyzja: źródłem audio jest podgląd z Deezera, około 30 s.
+Dlaczego: Spotify nie daje audio ani `preview_url`.
+Odrzucone: librespot (ryzyko bana konta, kopie utworów na dysku).
+Konsekwencje: BPM, tonacja i tagi dotyczą wycinka, nie całego utworu.
+Źródło: propozycja sesji vaulta, zatwierdzona z planem.
+
+## D5 – Trzy narzędzia, odpowiedź po angielsku (2026-12-17) · accepted
+Decyzja: `describe_track`, `find_similar`, `match_description`; tylko odczyt; jeden blok tekstu po angielsku.
+Dlaczego: trzy pytania z briefu mają różne wejścia; angielski jak w `wow-mcp`.
+Odrzucone: jedno narzędzie z trybem.
+Źródło: Maciej, odpowiedź „1” na kształt narzędzi; język odpowiedzi to propozycja z planu.
+
+## D6 – Tagi ze stałych grup (2026-12-17) · changed by D15, D16 (etykiety gatunku, szablon instrumentów)
+Decyzja: tagi z trzech stałych grup (gatunek ogólny, instrumenty, wokal kontra instrumental), softmax w obrębie grupy, etykiety jako zdania „This is {} music”.
+Dlaczego: w tych grupach CLAP trafiał w teście z notatki; nastrój i podgatunek mylił.
+Odrzucone: parametr `labels` z własnymi etykietami klienta.
+Źródło: Maciej, odpowiedź „1”.
+
+## D7 – Do 50 utworów na wywołanie (2026-12-17) · accepted
+Decyzja: lista do 50 utworów, podobieństwo liczone na żywo z podanej listy; dłuższa lista to błąd.
+Odrzucone: trwały indeks całej biblioteki z indeksowaniem w tle (większy etap).
+Konsekwencje: pierwsze wywołanie 50 nowych utworów trwa minuty; mieści się w limicie 30 min bez postępu dla stdio w Claude Code.
+Źródło: Maciej, odpowiedź „1”.
+
+## D8 – Cache wyniku per utwór (2026-12-17) · accepted
+Decyzja: wynik analizy w `~/.cache/music-mcp`, klucz to ID z Deezera i wersja analizy; bez audio i bez adresu podglądu.
+Dlaczego: bez cache każde wywołanie liczy listę od nowa; adres podglądu ma token z terminem ważności.
+Odrzucone: brak cache; cache audio (kopie utworów na dysku).
+Źródło: propozycja z planu, zatwierdzona z planem.
+
+## D9 – Brakujący kandydat trafia do Skipped (2026-12-17) · accepted
+Decyzja: kandydat bez dopasowania, bez podglądu albo z błędem pobrania trafia na listę `Skipped` z powodem, reszta jest rankowana; niedopasowany utwór wzorcowy to błąd narzędzia.
+Dlaczego: lista 50 pozycji prawie zawsze ma brak; jeden błąd sieci nie może kosztować kilku minut liczenia.
+Odrzucone: błąd całego wywołania.
+Źródło: propozycja z planu; błędy pobrania dopisane po recenzji gałęzi 2026-12-18.
+
+## D10 – Tylko pc (2026-12-17) · accepted
+Decyzja: serwer działa tylko na `pc`.
+Dlaczego: Essentia na PyPI nie ma kół dla Linuksa aarch64.
+Odrzucone: librosa na `laptop` (druga implementacja tych samych liczb).
+Źródło: Maciej, odpowiedź „1”.
+
+## D11 – Checkpoint larger_clap_music_and_speech (2026-12-17) · accepted
+Decyzja: `laion/larger_clap_music_and_speech`, audio 48 kHz mono.
+Dlaczego: jedyny muzyczny checkpoint, który w teście z notatki rozróżniał etykiety.
+Odrzucone: `laion/larger_clap_music` (ten sam wektor tekstu dla wszystkich etykiet), `laion/clap-htsat-unfused` (model ogólny).
+Źródło: notatka vaulta „Modele AI do analizy muzyki”.
+
+## D12 – BPM i tonacja z Essentii bez TensorFlow (2026-12-17) · accepted
+Decyzja: `RhythmExtractor2013` (multifeature) i `KeyExtractor`, jak w harmonii.
+Odrzucone: głowy TensorFlow Essentii (nastrój, danceability).
+Źródło: plan 2026-12-17-music-mcp-v1.
+
+## D13 – Wybór wersji nagrania (2026-12-19) · accepted
+Kontekst: „LemON – Ptaki” trafiało w „Ptaki (Live)”, choć studyjne „Ptaki” było drugie.
+Decyzja: spośród nagrań wykonawcy z pierwszego wyniku wygrywa to, którego dopiski w nawiasie zgadzają się z dopiskami zapytania; „feat.” i „Remastered” nie są inną wersją.
+Dlaczego: ograniczenie do wykonawcy i wyjątek dla remasterów doszły po recenzji: bez nich cover wygrywał z „Yesterday (Remastered 2015)”, a „Alive” trafiało w „Alive (Live)”.
+Odrzucone: dopasowanie po ISRC (D3).
+Źródło: Maciej: „tak, wszystkie trzy” w sesji vaulta, „ok” na kształt w panelu sesji projektu; commit c0f8bbb.
+
+## D14 – Drugie zapytanie samym tytułem (2026-12-19) · accepted
+Kontekst: „DAVID FERREIRA SOUZA – Deep Force Cello” nie miało wyników; Deezer ma utwór pod współwykonawcą.
+Decyzja: przy braku wyników serwer szuka samym tytułem i oznacza wynik „(matched by title only)”.
+Konsekwencje: przy pospolitym tytule może trafić utwór innego wykonawcy; dopisek to sygnalizuje.
+Źródło: jak D13.
+
+## D15 – Etykiety gatunku: rap, ambient, film soundtrack (2026-12-19) · accepted
+Kontekst: „Peter Sandberg – Deep” (pianino i smyczki) dostawał „hip hop 40%”.
+Decyzja: „rap” zamiast „hip hop”, dodane „ambient” i „film soundtrack”.
+Odrzucone: usunięcie grupy gatunku.
+Źródło: jak D13.
+
+## D16 – Instrumenty: szablon i zastrzeżenie (2026-12-19) · accepted
+Kontekst: przy zespole z wokalem tag instrumentów prawie zawsze wskazywał „electric guitar”.
+Decyzja: szablon „This music features {}” dla instrumentów i zastrzeżenie w opisie narzędzia `describe_track`.
+Dlaczego: sześć sformułowań na 17 utworach nie usuwa błędu; ten szablon poprawia kilka wyników.
+Odrzucone: ocena każdego instrumentu osobno, „jest” kontra „nie ma” (CLAP nie rozumie przeczenia: Einaudi „piano 18%”); samo zastrzeżenie; usunięcie grupy.
+Źródło: Maciej: „tak” w sesji vaulta, „2” w panelu sesji projektu; commit 7fbd160.
