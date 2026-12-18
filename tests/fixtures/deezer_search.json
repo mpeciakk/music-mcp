@@ -1,0 +1,41 @@
+{
+ "found": {
+  "data": [
+   {
+    "id": 674162,
+    "title": "Fairytale of New York (feat. Kirsty MacColl)",
+    "isrc": "GBAHT8703085",
+    "preview": "https://cdnt-preview.dzcdn.net/api/1/1/d/b/c/0/dbc226e1ea7a2ec53d58a89277649829.mp3",
+    "artist": {
+     "id": 1435,
+     "name": "The Pogues"
+    }
+   },
+   {
+    "id": 1121778792,
+    "title": "Fairytale of New York (feat. Kirsty MacColl) (Edit)",
+    "isrc": "GBAHT2000826",
+    "preview": "https://cdnt-preview.dzcdn.net/api/1/1/c/0/c/0/c0c878939201b4babbc19c309ec0fd12.mp3",
+    "artist": {
+     "id": 1435,
+     "name": "The Pogues"
+    }
+   },
+   {
+    "id": 4111682,
+    "title": "Fairytale of New York (feat. Kirsty MacColl)",
+    "isrc": "GBAHT8703085",
+    "preview": "https://cdnt-preview.dzcdn.net/api/1/1/d/b/c/0/dbc226e1ea7a2ec53d58a89277649829.mp3",
+    "artist": {
+     "id": 1435,
+     "name": "The Pogues"
+    }
+   }
+  ],
+  "total": 109
+ },
+ "empty": {
+  "data": [],
+  "total": 0
+ }
+}
