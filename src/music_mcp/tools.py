@@ -5,11 +5,10 @@ from mcp.server.mcpserver.exceptions import ToolError
 from music_mcp import analysis, deezer, tracks
 
 MAX_TRACKS = 50
-LABEL_TEMPLATE = "This is {} music"
 TAG_GROUPS = {
-    "Genre": ["classical", "jazz", "blues", "rock", "metal", "pop", "rap", "electronic", "folk", "country", "reggae", "ambient", "film soundtrack"],
-    "Instruments": ["piano", "acoustic guitar", "electric guitar", "drums", "synthesizer", "strings", "brass", "saxophone"],
-    "Vocals": ["vocal", "instrumental"],
+    "Genre": ("This is {} music", ["classical", "jazz", "blues", "rock", "metal", "pop", "rap", "electronic", "folk", "country", "reggae", "ambient", "film soundtrack"]),
+    "Instruments": ("This music features {}", ["piano", "acoustic guitar", "electric guitar", "drums", "synthesizer", "strings", "brass", "saxophone"]),
+    "Vocals": ("This is {} music", ["vocal", "instrumental"]),
 }
 TAGS_SHOWN = 3
 TITLE_ONLY_NOTE = " (matched by title only)"
@@ -68,8 +67,8 @@ def describe_track(track: str) -> str:
         f'BPM: {record["bpm"]:.1f} (confidence {record["bpm_confidence"]:.2f} on Essentia\'s 0–5.32 scale)',
         f'Key: {record["key"]} (strength {record["key_strength"]:.2f})',
     ]
-    for group, labels in TAG_GROUPS.items():
-        texts = analysis.text_embeddings(tuple(LABEL_TEMPLATE.format(label) for label in labels))
+    for group, (template, labels) in TAG_GROUPS.items():
+        texts = analysis.text_embeddings(tuple(template.format(label) for label in labels))
         shares = sorted(zip(tag_probabilities(audio, texts, scale), labels), reverse=True)[:TAGS_SHOWN]
         lines.append(f"{group}: " + ", ".join(f"{label} {share:.0%}" for share, label in shares))
     return "\n".join(lines)

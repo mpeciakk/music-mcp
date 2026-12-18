@@ -12,6 +12,8 @@ Utwór to napis „wykonawca – tytuł”. Odpowiedź pokazuje, który utwór D
 | `find_similar` | `track`, `candidates` (do 50) | kandydaci malejąco po podobieństwie brzmienia do utworu wzorcowego |
 | `match_description` | `description` (po angielsku), `candidates` (do 50) | kandydaci malejąco po dopasowaniu do opisu |
 
+Tagi to zgadywanie zero-shot CLAP-a na 30-sekundowym wycinku. Instrumenty są wiarygodne, gdy jeden dominuje (pianino, smyczki, saksofon); przy zespole z wokalem wynik często wskazuje „electric guitar” niezależnie od składu. Ocena każdego instrumentu osobno („jest” kontra „nie ma”) wypadła gorzej, bo CLAP nie rozumie przeczenia. Gatunek zależy od sformułowania etykiet i jest wskazówką.
+
 Kandydat, którego Deezer nie zna albo dla którego nie ma podglądu, trafia na listę `Skipped` z powodem.
 
 Pierwsze wywołanie na nowym utworze trwa od około 4 s na utwór na wolnej maszynie do około 12 s przy obciążonym procesorze, plus 5–10 s ładowania modelu; wynik zostaje w `~/.cache/music-mcp` (embedding i liczby, bez audio). Wagi CLAP-a pobierają się przy pierwszym użyciu do `~/.cache/huggingface`.
