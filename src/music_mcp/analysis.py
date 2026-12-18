@@ -30,9 +30,8 @@ def _clap():
 def windows(audio: np.ndarray) -> list[np.ndarray]:
     if len(audio) <= WINDOW:
         return [audio]
-    starts = list(range(0, len(audio) - WINDOW + 1, WINDOW))
-    if starts[-1] + WINDOW < len(audio):
-        starts.append(len(audio) - WINDOW)
+    count = round(len(audio) / WINDOW)
+    starts = np.linspace(0, len(audio) - WINDOW, count).astype(int)
     return [audio[start : start + WINDOW] for start in starts]
 
 

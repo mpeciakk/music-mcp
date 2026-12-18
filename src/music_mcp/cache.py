@@ -20,4 +20,6 @@ def load(track_id: int) -> dict | None:
 def store(record: dict) -> None:
     path = _path(record["id"])
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(record))
+    partial = path.with_suffix(".partial")
+    partial.write_text(json.dumps(record))
+    os.replace(partial, path)

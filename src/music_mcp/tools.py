@@ -1,3 +1,4 @@
+import httpx
 import numpy as np
 from mcp.server.mcpserver.exceptions import ToolError
 
@@ -11,6 +12,7 @@ TAG_GROUPS = {
     "Vocals": ["vocal", "instrumental"],
 }
 TAGS_SHOWN = 3
+IS_REFERENCE = "is the reference track"
 PREVIEW_NOTE = "Measured on the Deezer preview ({} s), not the whole track."
 
 
@@ -24,9 +26,9 @@ def tag_probabilities(audio: np.ndarray, labels: np.ndarray, scale: float) -> np
     return weights / weights.sum()
 
 
-def rank(query: np.ndarray, records: list[dict]) -> list[tuple[float, dict]]:
-    scored = [(float(np.asarray(record["embedding"]) @ query), record) for record in records]
-    return sorted(scored, key=lambda pair: pair[0], reverse=True)
+def rank(query: np.ndarray, found: list[tuple[str, dict]]) -> list[tuple[float, str, dict]]:
+    scored = [(float(np.asarray(record["embedding"]) @ query), candidate, record) for candidate, record in found]
+    return sorted(scored, key=lambda row: row[0], reverse=True)
 
 
 def _lookup_all(candidates: list[str]) -> tuple[list[tuple[str, dict]], list[tuple[str, str]]]:
@@ -36,17 +38,15 @@ def _lookup_all(candidates: list[str]) -> tuple[list[tuple[str, dict]], list[tup
     for candidate in candidates:
         try:
             found.append((candidate, tracks.lookup(candidate)))
-        except deezer.NoMatch as reason:
+        except (deezer.NoMatch, httpx.HTTPError, RuntimeError) as reason:
             skipped.append((candidate, str(reason)))
     return found, skipped
 
 
 def _ranking(query: np.ndarray, found: list[tuple[str, dict]], skipped: list[tuple[str, str]]) -> str:
-    asked = {record["id"]: candidate for candidate, record in found}
-    ranked = rank(query, [record for _, record in found])
     lines = [
-        f'{place}. {score:.3f} {name(record)} (asked: "{asked[record["id"]]}")'
-        for place, (score, record) in enumerate(ranked, 1)
+        f'{place}. {score:.3f} {name(record)} (asked: "{candidate}")'
+        for place, (score, candidate, record) in enumerate(rank(query, found), 1)
     ]
     if skipped:
         lines += ["", "Skipped:"] + [f'- "{candidate}": {reason}' for candidate, reason in skipped]
@@ -80,6 +80,7 @@ def find_similar(track: str, candidates: list[str]) -> str:
         raise ToolError(f'Cannot use "{track}" as the reference: {reason}.')
     found, skipped = _lookup_all(candidates)
     others = [(candidate, record) for candidate, record in found if record["id"] != seed["id"]]
+    skipped += [(candidate, IS_REFERENCE) for candidate, record in found if record["id"] == seed["id"]]
     header = f'Similar to {name(seed)} (Deezer {seed["id"]}), cosine similarity of CLAP audio embeddings:'
     return header + "\n" + _ranking(np.asarray(seed["embedding"]), others, skipped)
 

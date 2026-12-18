@@ -1,5 +1,7 @@
 from mcp.server import MCPServer
 
+from music_mcp import tools
+
 mcp = MCPServer("music")
 
 
@@ -7,8 +9,6 @@ mcp = MCPServer("music")
 def describe_track(track: str) -> str:
     """What a track sounds like: BPM, key, and genre, instrument and vocal tags.
     track is "artist – title". Computed from a 30 s Deezer preview."""
-    from music_mcp import tools
-
     return tools.describe_track(track)
 
 
@@ -16,8 +16,6 @@ def describe_track(track: str) -> str:
 def find_similar(track: str, candidates: list[str]) -> str:
     """Rank up to 50 candidate tracks by how similar they sound to the reference track.
     Each track is "artist – title". The first call on new tracks takes 4 to 12 s per track; later calls read the cache."""
-    from music_mcp import tools
-
     return tools.find_similar(track, candidates)
 
 
@@ -25,8 +23,6 @@ def find_similar(track: str, candidates: list[str]) -> str:
 def match_description(description: str, candidates: list[str]) -> str:
     """Rank up to 50 candidate tracks by how well they match an English description of the sound,
     for example "instrumental piano, no vocals". Each track is "artist – title"."""
-    from music_mcp import tools
-
     return tools.match_description(description, candidates)
 
 
