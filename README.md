@@ -1,0 +1,40 @@
+# music-mcp
+
+Serwer MCP, przez który asystent (Claude Code) pyta o brzmienie utworu. Audio to około 30-sekundowy podgląd z Deezera; embeddingi i tagi liczy CLAP (`laion/larger_clap_music_and_speech`), BPM i tonację Essentia. Wszystko na CPU, tylko na `pc` (Essentia nie ma kół dla Linuksa aarch64).
+
+## Narzędzia
+
+Utwór to napis „wykonawca – tytuł”. Odpowiedź pokazuje, który utwór Deezer dopasował; bywa to remaster albo inna wersja.
+
+| Narzędzie | Parametry | Wynik |
+|---|---|---|
+| `describe_track` | `track` | BPM, tonacja, po trzy najmocniejsze tagi z grup: gatunek, instrumenty, wokal |
+| `find_similar` | `track`, `candidates` (do 50) | kandydaci malejąco po podobieństwie brzmienia do utworu wzorcowego |
+| `match_description` | `description` (po angielsku), `candidates` (do 50) | kandydaci malejąco po dopasowaniu do opisu |
+
+Kandydat, którego Deezer nie zna albo dla którego nie ma podglądu, trafia na listę `Skipped` z powodem.
+
+Pierwsze wywołanie na nowym utworze trwa od około 4 s na utwór na wolnej maszynie do około 12 s przy obciążonym procesorze, plus 5–10 s ładowania modelu; wynik zostaje w `~/.cache/music-mcp` (embedding i liczby, bez audio). Wagi CLAP-a pobierają się przy pierwszym użyciu do `~/.cache/huggingface`.
+
+## Wpis do `.mcp.json`
+
+```json
+"music": {
+  "command": "uv",
+  "args": ["run", "--directory", "/home/m/projects/music-mcp", "music-mcp"]
+}
+```
+
+## Testy
+
+```
+uv run pytest              # logika, bez sieci i modeli
+uv run pytest -m live      # Deezer i modele: BPM i tonacja znanych utworów
+uv run python scripts/smoke.py   # serwer przez stdio w czystym środowisku, trzy narzędzia
+```
+
+Wynik sondy środowiska (wersje, sposób liczenia embeddingu, czasy): `.flow/probes/2026-12-17-env.md`.
+
+## Licencje
+
+Narzędzie prywatne. Wagi CLAP-a: apache-2.0 według karty `larger_clap_music`; Essentia: AGPL, modele CC BY-NC-SA; podglądy należą do Deezera i nie są zapisywane.
