@@ -2,6 +2,8 @@
 
 An MCP server that lets an AI assistant work from the actual audio of a track instead of what it remembers about the title: BPM, key, tags, lyrics, similar tracks and a spectrogram the model can look at. It runs locally on CPU and analyses the 30-second preview that Deezer publishes for a track. Built for Claude Code; any MCP client that handles text and image tool results can use it.
 
+The code is AI-assisted (written with Claude Code), supervised and reviewed by a human engineer.
+
 ## Tools
 
 A track is a string, `artist – title`. To get one exact recording, put its ISRC in front: `isrc:GB45A1901419 Peter Sandberg – Deep`. The name after the code is optional, and is only used when Deezer does not know the code.
