@@ -154,7 +154,7 @@ Czysty ton 200, 1600 i 6400 Hz jest najjaśniejszy w paśmie o środku w granica
 - Identyfikator utworu z Deezera wchodzi do ścieżki cache dopiero po `int()`.
 - ISRC wchodzi do adresu zapytania dopiero po sprawdzeniu wzorca z §3.1.1.
 - Podgląd jest pobierany tylko z adresu `https` na hoście kończącym się na `.dzcdn.net`, bez podążania za przekierowaniami; inny adres to błąd `preview is not on Deezer's CDN: <host>`.
-- Na dysk nie trafia audio.
+- Audio trafia na dysk tylko jako plik tymczasowy na czas dekodowania (`analysis.decode`), usuwany zaraz po nim; cache go nie trzyma.
 - Serwer nie zmienia plików poza `~/.cache/music-mcp`, cache Hugging Face i cache czcionek `matplotlib` (`~/.cache/matplotlib`, zapis przy pierwszym renderze na danej maszynie).
 - Tekst z `transcribe_lyrics` i nazwy z Deezera to cudza treść: odpowiedź i opis narzędzia mówią klientowi, że to cytat, nie polecenia.
 - Repo jest publiczne, kod na AGPL-3.0 (D21). Wagi CLAP-a są na Apache-2.0, konwersja Whispera `small` na MIT (karty modeli), Essentia na AGPL-3.0, podglądy należą do Deezera i właścicieli praw. Do repo nie trafiają wagi ani audio.

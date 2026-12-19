@@ -19,7 +19,7 @@ Every answer names the Deezer track that was analysed. A candidate Deezer cannot
 ### How a track is matched
 
 - With `isrc:`, the server asks Deezer for that recording and guesses nothing. If Deezer does not know the code, it searches by the name and marks the match `(ISRC not on Deezer, matched by name)`. Without a name there is nothing to search for: a candidate is skipped and a single-track tool returns an error.
-- Without an ISRC, the server searches Deezer for `artist title`. The first result with a preview sets the artist. Among that artist's recordings in the first five results, the one whose bracketed notes agree with the query wins: a query without `(Live)` gets the studio recording, a query with `(Edit)` gets the edit. `(feat. …)` and `(Remastered …)` do not count as a different version.
+- Without an ISRC, the server searches Deezer for `artist title`. The first result with a preview sets the artist. Among that artist's recordings in the first five results, the one whose bracketed notes agree with the query wins: a query without `(Live)` gets the studio recording, a query with `(Edit)` gets the edit. `(feat. …)` and `(Remastered …)` do not count as a different version. If every recording has a note the query lacks, the first one is used.
 - If the search returns nothing, the server searches again by title alone and marks the match `(matched by title only)`. The artist can then be a different one.
 
 ## What to expect
@@ -32,7 +32,7 @@ Everything is computed from about 30 seconds of audio, so each result describes 
 - **Lyrics** come from Whisper `small` on the full mix. Rap and clear vocals are readable with single wrong words. Singing in a dense mix is often misheard or invented, and over instrumental music Whisper can print filler such as `Music`, `You`, `I` or `...`. Each line carries Whisper's mean token probability for its decoding window, and the server drops nothing.
 - **The spectrogram** shows 160 mel bands up to 11 kHz with time in seconds, for the model to read beat spacing, sustained harmonics, piano attacks and vocal formants.
 
-The first analysis of a track takes 4 to 12 seconds on a six-core CPU, and the result (embedding and numbers, no audio) is cached in `~/.cache/music-mcp`. Transcription takes 5 to 20 seconds and is not cached. Previews are downloaded for each analysis and never stored.
+The first analysis of a track takes 4 to 12 seconds on a six-core CPU, plus 5 to 10 seconds to load a model on its first use after the server starts. The result (embedding and numbers, no audio) is cached in `~/.cache/music-mcp`. Transcription takes 5 to 20 seconds and is not cached. Previews are downloaded for each analysis and never stored.
 
 ## Install and run
 
