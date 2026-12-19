@@ -8,7 +8,7 @@ Jeden użytkownik (Maciej), jedna maszyna: `pc` (D10). Kilka wywołań dziennie,
 
 ## 2. Poza zakresem
 
-- Music Flamingo i każdy inny model opisujący utwór słowami (§7).
+- Music Flamingo i każdy inny model opisujący utwór słowami (D18).
 - Trwały indeks całej biblioteki i indeksowanie w tle (D7).
 - Wejście inne niż napis z nazwą albo ISRC: ID Spotify, plik audio (D3, D17).
 - Analiza całego utworu: wynik dotyczy podglądu (D4).
@@ -136,7 +136,6 @@ Wynik analizy utworu leży w `$XDG_CACHE_HOME/music-mcp/v1/<ID utworu z Deezera>
 ## 7. Punkty otwarte
 
 ### Pytania
-1. Music Flamingo jako druga warstwa (opis słowny): kiedy i w jakim kształcie. Domyślnie: nie ma go, dopóki Maciej nie zdecyduje.
 2. Zdalne repo. Domyślnie: repo zostaje lokalne.
 
 ### Flagi
@@ -148,7 +147,7 @@ Wynik analizy utworu leży w `$XDG_CACHE_HOME/music-mcp/v1/<ID utworu z Deezera>
 6. Zachowanie wpisu w `.mcp.json` na `laptop` nie było sprawdzane.
 7. Ładowanie CLAP-a wysyła zapytania do Hugging Face także przy wagach na dysku; praca bez sieci nie była sprawdzana.
 8. To samo nagranie ma w Deezerze różne ID zależnie od drogi: po ISRC 7 z 25 utworów z cache dostało inne ID niż po nazwie (19.12.2026). Cache trzyma ID (D8), więc takie nagranie liczy się drugi raz, a w `find_similar` z wzorcem po nazwie i kandydatem po ISRC wychodzi jako zwykły kandydat zamiast trafić do `Skipped`. Dwa ID potrafią mieć różne wycinki podglądu: „Peter Sandberg – Deep” po nazwie (Deezer 621226372) i `isrc:GB45A1901419` (Deezer 621217102) dały podobieństwo 0,781, pierwsze miejsce w rankingu (19.12.2026).
-9. Jaki odsetek ISRC ze Spotify Deezer zna, nie było mierzone: próba 25 z 25 używała ISRC wziętych z Deezera.
+9. Deezer znalazł 25 z 25 ISRC wziętych ze Spotify (24 różne utwory z `getNowPlaying` i `getRecentlyPlayed`, pomiar sesji vaulta, 19.12.2026). Próba jest mała i z jednego gustu (głównie smyczki i polski pop); na innym katalogu odsetek nie był mierzony.
 
 ## 8. Weryfikacja
 

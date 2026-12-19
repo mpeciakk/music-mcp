@@ -1,6 +1,6 @@
 # Decyzje – music-mcp
 
-## D1 – Najpierw CLAP i Essentia na CPU (2026-12-17) · accepted
+## D1 – Najpierw CLAP i Essentia na CPU (2026-12-17) · changed by D18 (Music Flamingo)
 Kontekst: Claude nie przyjmuje audio; do wyboru były embeddingi CLAP-a i audio-LLM Music Flamingo na GPU.
 Decyzja: wziąć oba, zaczynając od CLAP-a (embeddingi, tagi zero-shot) i Essentii (BPM, tonacja).
 Dlaczego: Maciej: „chodzi o to czy zamisat wybierać między jednym a drugim nie wziąc obu”; „tak, ale najpierw sam CLAP + essentia (tanie, dziala od reki), flamingo dokladamy jak tamto siedzi”.
@@ -106,3 +106,10 @@ Dlaczego: Maciej: „dobra to deezer moze zostac, mozemy zrobic isrc”; przedro
 Odrzucone: obiekty `{name, isrc}` w `candidates` (zmiana schematu trzech narzędzi); zawsze `Skipped` przy nieznanym ISRC (klient musiałby ponawiać po nazwie); klucz cache po ISRC (zmienia D8 i unieważnia cache).
 Konsekwencje: to samo nagranie może mieć dwa wpisy w cache pod różnymi ID (spec §7, flaga 8).
 Źródło: Maciej w sesji vaulta; „tak” na trzy rekomendacje w panelu sesji projektu.
+
+## D18 – Bez Music Flamingo (2026-12-19) · accepted
+Kontekst: D1 zakładało dołożenie Music Flamingo po CLAP-ie i Essentii. Koszt: 16,5 GB wag, około 70 s na utwór na GPU z zamkniętą grą, obejścia NixOS. W teście mylił instrumenty; podobieństwa i doboru nie robi, a BPM i tonację pewniej daje Essentia.
+Decyzja: Music Flamingo nie wchodzi do projektu.
+Dlaczego: Maciej, na pytanie „a flamingo realnie cos da?” i odpowiedź sesji vaulta: „imo bez sensu”.
+Odrzucone: druga warstwa z opisem słownym (argument za: niszowe utwory z wokalem, o których model językowy nic nie wie).
+Źródło: Maciej w sesji vaulta, przekazane przez sesję vaulta; warunku powrotu nie podał.
