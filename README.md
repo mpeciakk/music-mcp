@@ -1,48 +1,77 @@
 # music-mcp
 
-Serwer MCP, przez który asystent (Claude Code) pyta o brzmienie utworu. Audio to około 30-sekundowy podgląd z Deezera; embeddingi i tagi liczy CLAP (`laion/larger_clap_music_and_speech`), BPM i tonację Essentia, tekst Whisper `small`, a spektrogram asystent ogląda sam jako obraz. Wszystko na CPU, tylko na `pc` (Essentia nie ma kół dla Linuksa aarch64).
+An MCP server that lets an AI assistant work from the actual audio of a track instead of what it remembers about the title: BPM, key, tags, lyrics, similar tracks and a spectrogram the model can look at. It runs locally on CPU and analyses the 30-second preview that Deezer publishes for a track. Built for Claude Code; any MCP client that handles text and image tool results can use it.
 
-## Narzędzia
+## Tools
 
-Utwór to napis „wykonawca – tytuł”. Żeby dostać dokładnie jedno nagranie, poprzedź go kodem ISRC: `isrc:GB45A1901419 Peter Sandberg – Deep` (sama nazwa po kodzie jest opcjonalna). Serwer bierze wtedy podgląd z Deezera po ISRC i niczego nie zgaduje; gdy Deezer nie zna kodu, szuka po nazwie i dopisuje `(ISRC not on Deezer, matched by name)`, a bez nazwy pomija utwór.
+A track is a string, `artist – title`. To get one exact recording, put its ISRC in front: `isrc:GB45A1901419 Peter Sandberg – Deep`. The name after the code is optional, and is only used when Deezer does not know the code.
 
-Bez ISRC odpowiedź pokazuje, który utwór Deezer dopasował. Wykonawcę wyznacza pierwszy wynik z podglądem; spośród jego nagrań w pierwszych pięciu wynikach wygrywa to, którego dopiski w nawiasie zgadzają się z zapytaniem: bez „(Live)” w zapytaniu wersja studyjna przed koncertową, z „(Edit)” w zapytaniu wersja „(Edit)”. Dopiski „(feat. …)” i „(Remastered …)” nie liczą się jako inna wersja. Gdy każde nagranie ma niechciany dopisek, zostaje pierwsze. Gdy zapytanie nie zwraca nic, serwer szuka samym tytułem i oznacza wynik dopiskiem `(matched by title only)`: wykonawca może wtedy być inny.
-
-| Narzędzie | Parametry | Wynik |
+| Tool | Parameters | Returns |
 |---|---|---|
-| `describe_track` | `track` | BPM, tonacja, po trzy najmocniejsze tagi z grup: gatunek, instrumenty, wokal |
-| `find_similar` | `track`, `candidates` (do 50) | kandydaci malejąco po podobieństwie brzmienia do utworu wzorcowego |
-| `match_description` | `description` (po angielsku), `candidates` (do 50) | kandydaci malejąco po dopasowaniu do opisu |
-| `transcribe_lyrics` | `track` | język i tekst podglądu z czasami; przy każdej linii średnie prawdopodobieństwo tokenu z Whispera |
-| `render_spectrogram` | `track` | spektrogram mel podglądu jako obraz PNG 1600×600 |
+| `describe_track` | `track` | BPM, key, and the top three tags in each of three groups: genre, instruments, vocals |
+| `find_similar` | `track`, `candidates` (up to 50) | the candidates ranked by how similar they sound to the reference track |
+| `match_description` | `description` (English), `candidates` (up to 50) | the candidates ranked by how well they match the description |
+| `transcribe_lyrics` | `track` | the language and the words of the preview with their times |
+| `render_spectrogram` | `track` | a 1600×600 PNG mel spectrogram of the preview, returned as an image the model sees |
 
-Tekst jest czytelny przy rapie i czystym wokalu, z pojedynczymi przekręconymi słowami; śpiew w gęstym miksie bywa zmyślony, a na muzyce bez wokalu Whisper potrafi wypisać „Music”, „You” albo „I” z niskim prawdopodobieństwem. Oba narzędzia pobierają podgląd przy każdym wywołaniu i niczego nie zapisują; transkrypcja trwa 5–20 s.
+Every answer names the Deezer track that was analysed. A candidate Deezer cannot find, or has no preview for, is listed under `Skipped` with the reason, and the rest are still ranked.
 
-Tagi to zgadywanie zero-shot CLAP-a na 30-sekundowym wycinku. Instrumenty są wiarygodne, gdy jeden dominuje (pianino, smyczki, saksofon); przy zespole z wokalem wynik często wskazuje „electric guitar” niezależnie od składu. Ocena każdego instrumentu osobno („jest” kontra „nie ma”) wypadła gorzej, bo CLAP nie rozumie przeczenia. Gatunek zależy od sformułowania etykiet i jest wskazówką.
+### How a track is matched
 
-Kandydat, którego Deezer nie zna albo dla którego nie ma podglądu, trafia na listę `Skipped` z powodem.
+- With `isrc:`, the server asks Deezer for that recording and guesses nothing. If Deezer does not know the code, it searches by the name and marks the match `(ISRC not on Deezer, matched by name)`. Without a name the track is skipped.
+- Without an ISRC, the server searches Deezer for `artist title`. The first result with a preview sets the artist. Among that artist's recordings in the first five results, the one whose bracketed notes agree with the query wins: a query without `(Live)` gets the studio recording, a query with `(Edit)` gets the edit. `(feat. …)` and `(Remastered …)` do not count as a different version.
+- If the search returns nothing, the server searches again by title alone and marks the match `(matched by title only)`. The artist can then be a different one.
 
-Pierwsze wywołanie na nowym utworze trwa od około 4 s na utwór na wolnej maszynie do około 12 s przy obciążonym procesorze, plus 5–10 s ładowania modelu; wynik zostaje w `~/.cache/music-mcp` (embedding i liczby, bez audio). Wagi CLAP-a pobierają się przy pierwszym użyciu do `~/.cache/huggingface`.
+## What to expect
 
-## Wpis do `.mcp.json`
+Everything is computed from about 30 seconds of audio, so each result describes that excerpt.
 
-```json
-"music": {
-  "command": "uv",
-  "args": ["run", "--directory", "/home/m/projects/music-mcp", "music-mcp"]
-}
+- **BPM and key** come from Essentia (`RhythmExtractor2013`, `KeyExtractor`).
+- **Similarity and description matching** use CLAP embeddings (`laion/larger_clap_music_and_speech`) and are the most dependable part.
+- **Tags** are zero-shot guesses. Instrument tags are right when one instrument dominates (piano, strings, saxophone); for a band with vocals they lean towards `electric guitar` whatever is playing. Genre depends on how the labels are worded.
+- **Lyrics** come from Whisper `small` on the full mix. Rap and clear vocals are readable with single wrong words. Singing in a dense mix is often misheard or invented, and over instrumental music Whisper can print filler such as `Music`, `You`, `I` or `...`. Each line carries Whisper's mean token probability for its decoding window, and the server drops nothing.
+- **The spectrogram** shows 160 mel bands up to 11 kHz with time in seconds, for the model to read beat spacing, sustained harmonics, piano attacks and vocal formants.
+
+The first analysis of a track takes 4 to 12 seconds on a six-core CPU, and the result (embedding and numbers, no audio) is cached in `~/.cache/music-mcp`. Transcription takes 5 to 20 seconds and is not cached. Previews are downloaded for each analysis and never stored.
+
+## Install and run
+
+Tested on Linux x86_64 only. Essentia publishes no wheel for Linux on aarch64.
+
+1. Install [uv](https://docs.astral.sh/uv/). It fetches Python 3.12 by itself.
+2. Clone the repository and install the dependencies:
+   ```
+   git clone https://github.com/mpeciakk/music-mcp
+   cd music-mcp
+   uv sync
+   ```
+3. Add the server to the MCP configuration of your client. For Claude Code, in `.mcp.json`:
+   ```json
+   {
+     "mcpServers": {
+       "music": {
+         "command": "uv",
+         "args": ["run", "--directory", "/path/to/music-mcp", "music-mcp"]
+       }
+     }
+   }
+   ```
+4. Call a tool. The first call that needs a model downloads it from Hugging Face into `~/.cache/huggingface`: 776 MB for CLAP, 484 MB for Whisper `small`.
+
+No GPU and no API key are needed. The server talks to the public Deezer API and to Hugging Face.
+
+## Tests
+
+```
+uv run pytest                    # logic only, no network, no models
+uv run pytest -m live            # Deezer and the models, on known tracks
+uv run python scripts/smoke.py   # the server over stdio in a clean environment, all five tools
 ```
 
-## Testy
+## Project documents
 
-```
-uv run pytest              # logika, bez sieci i modeli
-uv run pytest -m live      # Deezer i modele: BPM i tonacja znanych utworów
-uv run python scripts/smoke.py   # serwer przez stdio w czystym środowisku, trzy narzędzia
-```
+`spec.md` describes the exact behaviour and `decisions.md` records why it is that way. Both are in Polish.
 
-Wynik sondy środowiska (wersje, sposób liczenia embeddingu, czasy): `.flow/probes/2026-12-17-env.md`.
+## Licences
 
-## Licencje
-
-Narzędzie prywatne. Wagi CLAP-a: apache-2.0 według karty `larger_clap_music`; Essentia: AGPL, modele CC BY-NC-SA; podglądy należą do Deezera i nie są zapisywane.
+The code is licensed under the GNU Affero General Public License v3.0 (see `LICENSE`); it uses Essentia, which is AGPL-3.0. The models keep their own licences: the CLAP checkpoint is Apache-2.0 and the Whisper `small` conversion is MIT, according to their model cards. Previews belong to Deezer and their rights holders.

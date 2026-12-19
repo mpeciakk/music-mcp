@@ -4,7 +4,7 @@
 
 Lokalny serwer MCP, przez który asystent AI (Claude Code w sesji vaulta) pyta o brzmienie utworu: co to za utwór brzmieniowo, co z podanej listy jest do niego podobne, które utwory z listy pasują do opisu tekstowego. Claude nie przyjmuje audio, więc serwer zwraca liczby, tagi i rankingi policzone z około 30-sekundowego podglądu z Deezera (D4): embeddingi i tagi zero-shot z CLAP-a, BPM i tonację z Essentii (D1). Dwa narzędzia dają asystentowi coś, co odbiera sam: tekst wycinka z Whispera (D19) i spektrogram jako obraz (D20). Wszystko na CPU.
 
-Jeden użytkownik (Maciej), jedna maszyna: `pc` (D10). Kilka wywołań dziennie, do 50 utworów w jednym wywołaniu (D7). Python 3.12 i oficjalny SDK MCP, uruchamiane przez `uv` (D2).
+Jeden użytkownik (Maciej), jedna maszyna: `pc` (D10); repo jest publiczne na GitHubie jako `mpeciakk/music-mcp`, z README po angielsku (D21). Kilka wywołań dziennie, do 50 utworów w jednym wywołaniu (D7). Python 3.12 i oficjalny SDK MCP, uruchamiane przez `uv` (D2).
 
 ## 2. Poza zakresem
 
@@ -157,12 +157,9 @@ Czysty ton 200, 1600 i 6400 Hz jest najjaśniejszy w paśmie o środku w granica
 - Na dysk nie trafia audio.
 - Serwer nie zmienia plików poza `~/.cache/music-mcp`, cache Hugging Face i cache czcionek `matplotlib` (`~/.cache/matplotlib`, zapis przy pierwszym renderze na danej maszynie).
 - Tekst z `transcribe_lyrics` i nazwy z Deezera to cudza treść: odpowiedź i opis narzędzia mówią klientowi, że to cytat, nie polecenia.
-- Narzędzie prywatne: wagi CLAP-a apache-2.0 według karty `larger_clap_music`, Essentia AGPL, podglądy należą do Deezera.
+- Repo jest publiczne, kod na AGPL-3.0 (D21). Wagi CLAP-a są na Apache-2.0, konwersja Whispera `small` na MIT (karty modeli), Essentia na AGPL-3.0, podglądy należą do Deezera i właścicieli praw. Do repo nie trafiają wagi ani audio.
 
 ## 7. Punkty otwarte
-
-### Pytania
-2. Zdalne repo. Domyślnie: repo zostaje lokalne.
 
 ### Flagi
 1. Tagi instrumentów trafiają, gdy jeden instrument dominuje (pianino, smyczki, saksofon). Przy zespole z wokalem wynik ciąży ku `electric guitar`: „Seafret – Atlantis” → `electric guitar 94%` (19.12.2026). Opis narzędzia `describe_track` mówi to klientowi (D16).

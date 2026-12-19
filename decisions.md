@@ -129,3 +129,10 @@ Dlaczego: obraz w odpowiedzi dociera do modelu bez dodatkowego kroku (sprawdzone
 Odrzucone: ścieżka do pliku PNG (dodatkowy odczyt i pliki do sprzątania); `librosa` (pasma mel liczy zainstalowany `transformers.audio_utils`).
 Konsekwencje: nowa zależność `matplotlib`.
 Źródło: jak D19.
+
+## D21 – Publiczne repo na AGPL-3.0, README po angielsku (2026-12-19) · accepted
+Decyzja: repo publiczne `mpeciakk/music-mcp` na GitHubie z całą historią commitów; README po angielsku; `spec.md`, `decisions.md` i `CLAUDE.md` zostają po polsku; licencja kodu AGPL-3.0.
+Dlaczego: Maciej: „readme ma być po angielsku, repo ogólnie publiczne”. AGPL, bo serwer importuje Essentię, która jest na AGPL-3.0. Historia bez zmian, jak w publicznym `wow-mcp`.
+Odrzucone: jeden świeży commit bez `.flow/` (traci historię i dowody decyzji); tłumaczenie speca i decyzji; licencja MIT (uruchomienie z Essentią i tak podlega AGPL).
+Konsekwencje: w publicznej historii są ścieżki `/home/m/…`, odwołania do vaulta, cytaty Macieja i jego adres e-mail w commitach.
+Źródło: Maciej w sesji vaulta; „tak” na cztery punkty w panelu sesji projektu.
