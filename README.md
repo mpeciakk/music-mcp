@@ -4,7 +4,9 @@ Serwer MCP, przez który asystent (Claude Code) pyta o brzmienie utworu. Audio t
 
 ## Narzędzia
 
-Utwór to napis „wykonawca – tytuł”. Odpowiedź pokazuje, który utwór Deezer dopasował. Wykonawcę wyznacza pierwszy wynik z podglądem; spośród jego nagrań w pierwszych pięciu wynikach wygrywa to, którego dopiski w nawiasie zgadzają się z zapytaniem: bez „(Live)” w zapytaniu wersja studyjna przed koncertową, z „(Edit)” w zapytaniu wersja „(Edit)”. Dopiski „(feat. …)” i „(Remastered …)” nie liczą się jako inna wersja. Gdy każde nagranie ma niechciany dopisek, zostaje pierwsze. Gdy zapytanie nie zwraca nic, serwer szuka samym tytułem i oznacza wynik dopiskiem `(matched by title only)`: wykonawca może wtedy być inny.
+Utwór to napis „wykonawca – tytuł”. Żeby dostać dokładnie jedno nagranie, poprzedź go kodem ISRC: `isrc:GB45A1901419 Peter Sandberg – Deep` (sama nazwa po kodzie jest opcjonalna). Serwer bierze wtedy podgląd z Deezera po ISRC i niczego nie zgaduje; gdy Deezer nie zna kodu, szuka po nazwie i dopisuje `(ISRC not on Deezer, matched by name)`, a bez nazwy pomija utwór.
+
+Bez ISRC odpowiedź pokazuje, który utwór Deezer dopasował. Wykonawcę wyznacza pierwszy wynik z podglądem; spośród jego nagrań w pierwszych pięciu wynikach wygrywa to, którego dopiski w nawiasie zgadzają się z zapytaniem: bez „(Live)” w zapytaniu wersja studyjna przed koncertową, z „(Edit)” w zapytaniu wersja „(Edit)”. Dopiski „(feat. …)” i „(Remastered …)” nie liczą się jako inna wersja. Gdy każde nagranie ma niechciany dopisek, zostaje pierwsze. Gdy zapytanie nie zwraca nic, serwer szuka samym tytułem i oznacza wynik dopiskiem `(matched by title only)`: wykonawca może wtedy być inny.
 
 | Narzędzie | Parametry | Wynik |
 |---|---|---|

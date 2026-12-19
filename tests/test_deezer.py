@@ -114,8 +114,8 @@ def test_unknown_artist_falls_back_to_the_title_and_says_so(monkeypatch):
 
     match = deezer.find("DAVID FERREIRA SOUZA – Deep Force Cello")
 
-    assert (match["artist"], match["title"], match["title_only"]) == ("Ted D'souza", "Deep Force Cello", True)
-    assert deezer.find("Deep Force Cello")["title_only"] is False
+    assert (match["artist"], match["title"], match["note"]) == ("Ted D'souza", "Deep Force Cello", "matched by title only")
+    assert deezer.find("Deep Force Cello")["note"] == ""
 
 
 def test_title_unknown_too_is_still_no_results(monkeypatch):
@@ -123,3 +123,96 @@ def test_title_unknown_too_is_still_no_results(monkeypatch):
 
     with pytest.raises(deezer.NoMatch, match="no results"):
         deezer.find("Nobody - zzqxv bnmkq")
+
+
+NO_DATA = {"error": {"type": "DataException", "message": "no data", "code": 800}}
+DEEP = {"id": 621217102, "title": "Deep", "preview": "https://cdnt-preview.dzcdn.net/deep.mp3", "artist": {"name": "Peter Sandberg"}}
+
+
+@pytest.fixture
+def deezer_api(monkeypatch):
+    calls = {"isrc": [], "search": []}
+    answers = {"isrc": {}, "search": {}}
+
+    def by_isrc(isrc):
+        calls["isrc"].append(isrc)
+        return answers["isrc"].get(isrc, NO_DATA)
+
+    def search(query):
+        calls["search"].append(query)
+        return answers["search"].get(query, {"data": []})
+
+    monkeypatch.setattr(deezer, "by_isrc", by_isrc)
+    monkeypatch.setattr(deezer, "search", search)
+    return calls, answers
+
+
+def test_isrc_prefix_takes_that_recording_without_searching_by_name(deezer_api):
+    calls, answers = deezer_api
+    answers["isrc"]["GB45A1901419"] = DEEP
+    answers["search"]["Peter Sandberg Deep"] = results("Deep (Live)", artist="Peter Sandberg")
+
+    match = deezer.find("isrc:GB45A1901419 Peter Sandberg – Deep")
+
+    assert (match["id"], match["artist"], match["title"], match["note"]) == (621217102, "Peter Sandberg", "Deep", "")
+    assert calls["search"] == []
+
+
+def test_isrc_alone_is_enough(deezer_api):
+    deezer_api[1]["isrc"]["GB45A1901419"] = DEEP
+
+    assert deezer.find("isrc:GB45A1901419")["title"] == "Deep"
+
+
+def test_isrc_in_lower_case_or_with_hyphens_is_the_same_code(deezer_api):
+    calls, answers = deezer_api
+    answers["isrc"]["GB45A1901419"] = DEEP
+
+    deezer.find("ISRC:gb-45a-19-01419 Peter Sandberg – Deep")
+
+    assert calls["isrc"] == ["GB45A1901419"]
+
+
+def test_unknown_isrc_with_a_name_is_matched_by_name_and_says_so(deezer_api):
+    deezer_api[1]["search"]["Peter Sandberg Deep"] = results("Deep", artist="Peter Sandberg")
+
+    match = deezer.find("isrc:ZZZZZ0000000 Peter Sandberg – Deep")
+
+    assert (match["title"], match["note"]) == ("Deep", "ISRC not on Deezer, matched by name")
+
+
+def test_unknown_isrc_found_by_title_only_carries_both_notes(deezer_api):
+    deezer_api[1]["search"]["Deep Force Cello"] = results("Deep Force Cello", artist="Ted D'souza")
+
+    match = deezer.find("isrc:ZZZZZ0000000 DAVID FERREIRA SOUZA – Deep Force Cello")
+
+    assert match["note"] == "ISRC not on Deezer, matched by title only"
+
+
+def test_unknown_isrc_without_a_name_is_skipped_with_that_reason(deezer_api):
+    with pytest.raises(deezer.NoMatch, match="^ISRC not on Deezer$"):
+        deezer.find("isrc:ZZZZZ0000000")
+
+
+def test_malformed_isrc_is_never_sent_to_deezer(deezer_api):
+    calls, _ = deezer_api
+
+    for track in ["isrc:../../search?q=x Peter Sandberg – Deep", "isrc:GB45A19014 Peter Sandberg – Deep", "isrc: Peter Sandberg – Deep"]:
+        with pytest.raises(deezer.NoMatch, match="not a valid ISRC"):
+            deezer.find(track)
+
+    assert calls == {"isrc": [], "search": []}
+
+
+def test_isrc_known_to_deezer_but_without_a_preview_is_no_preview(deezer_api):
+    deezer_api[1]["isrc"]["GB45A1901419"] = DEEP | {"preview": ""}
+
+    with pytest.raises(deezer.NoMatch, match="no preview"):
+        deezer.find("isrc:GB45A1901419 Peter Sandberg – Deep")
+
+
+def test_deezer_error_other_than_no_data_is_not_treated_as_unknown_isrc(deezer_api):
+    deezer_api[1]["isrc"]["GB45A1901419"] = {"error": {"type": "Exception", "message": "Quota limit exceeded", "code": 4}}
+
+    with pytest.raises(RuntimeError, match="Quota limit exceeded"):
+        deezer.find("isrc:GB45A1901419 Peter Sandberg – Deep")

@@ -11,14 +11,13 @@ TAG_GROUPS = {
     "Vocals": ("This is {} music", ["vocal", "instrumental"]),
 }
 TAGS_SHOWN = 3
-TITLE_ONLY_NOTE = " (matched by title only)"
 IS_REFERENCE = "is the reference track"
 PREVIEW_NOTE = "Measured on the Deezer preview ({} s), not the whole track."
 
 
 def name(record: dict) -> str:
     matched = f"{record['artist']} – {record['title']}"
-    return matched + TITLE_ONLY_NOTE if record["title_only"] else matched
+    return f"{matched} ({record['note']})" if record["note"] else matched
 
 
 def tag_probabilities(audio: np.ndarray, labels: np.ndarray, scale: float) -> np.ndarray:

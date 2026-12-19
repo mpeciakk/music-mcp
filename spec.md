@@ -10,7 +10,7 @@ Jeden użytkownik (Maciej), jedna maszyna: `pc` (D10). Kilka wywołań dziennie,
 
 - Music Flamingo i każdy inny model opisujący utwór słowami (§7).
 - Trwały indeks całej biblioteki i indeksowanie w tle (D7).
-- Wejście inne niż napis „wykonawca – tytuł”: ISRC, ID Spotify, plik audio (D3).
+- Wejście inne niż napis z nazwą albo ISRC: ID Spotify, plik audio (D3, D17).
 - Analiza całego utworu: wynik dotyczy podglądu (D4).
 - Głowy TensorFlow Essentii: nastrój, danceability (D12).
 - Praca na `laptop` (D10), transport HTTP, publikacja wag i audio.
@@ -18,9 +18,11 @@ Jeden użytkownik (Maciej), jedna maszyna: `pc` (D10). Kilka wywołań dziennie,
 
 ## 3. Zachowanie
 
-Wszystkie narzędzia są tylko do odczytu. Odpowiedź to jeden blok tekstu po angielsku (D5). Utwór to napis „wykonawca – tytuł” (D3).
+Wszystkie narzędzia są tylko do odczytu. Odpowiedź to jeden blok tekstu po angielsku (D5). Utwór to napis „wykonawca – tytuł” (D3), opcjonalnie poprzedzony ISRC: `isrc:<ISRC> wykonawca – tytuł` albo samo `isrc:<ISRC>` (D17).
 
 ### 3.1 Dopasowanie utworu w Deezerze (`src/music_mcp/deezer.py`, `find`)
+
+Napis zaczynający się od `isrc:` (bez rozróżniania wielkości liter) idzie ścieżką z §3.1.1; każdy inny krokami 1–7.
 
 1. Napis jest dzielony na pierwszym ` – ` albo ` - ` (ze spacjami); zapytanie to obie części połączone spacją.
 2. `GET https://api.deezer.com/search` z `q` i `limit=5`.
@@ -29,6 +31,21 @@ Wszystkie narzędzia są tylko do odczytu. Odpowiedź to jeden blok tekstu po an
 5. Dopisek to tekst w `()` albo `[]` w tytule. Dopisek zaczynający się od `feat` albo `with ` oraz dopisek zawierający `remaster` nie oznacza innej wersji. Pozostałe dopiski są porównywane bez rozróżniania wielkości liter z dopiskami w nawiasach z zapytania; liczy się równość całego dopisku, nie fragment.
 6. Wygrywa wynik, którego wszystkie dopiski wersji są w zapytaniu; przy remisie ten, który ma ich więcej; przy dalszym remisie wcześniejszy w kolejności Deezera. Gdy żaden wynik nie spełnia pierwszego warunku, wygrywa pierwszy (D13).
 7. Gdy krok 3 dał `no results on Deezer`, a napis miał separator, serwer szuka drugi raz samym tytułem (częścią po separatorze) i stosuje kroki 3–6. Taki wynik jest oznaczony w odpowiedzi dopiskiem ` (matched by title only)` po tytule (D14).
+
+#### 3.1.1 Dopasowanie po ISRC (D17)
+
+1. Kod to znaki po `isrc:` do pierwszej spacji; reszta napisu to nazwa (może być pusta). Z kodu znikają łączniki, litery stają się wielkie.
+2. Kod musi pasować do `[A-Z]{2}[A-Z0-9]{3}[0-9]{7}`. Inaczej powód `not a valid ISRC: <kod>` i żadne zapytanie nie wychodzi.
+3. `GET https://api.deezer.com/track/isrc:<ISRC>`. Odpowiedź z utworem i podglądem → to nagranie, bez kroków 1–7 i bez dopisku. Utwór bez podglądu → `no preview on Deezer`.
+4. Odpowiedź z `error.code` 800 (Deezer nie zna ISRC): z nazwą → kroki 1–7 na nazwie, a wynik dostaje dopisek ` (ISRC not on Deezer, matched by name)` albo ` (ISRC not on Deezer, matched by title only)`; bez nazwy → powód `ISRC not on Deezer`.
+5. Inny `error` → błąd `Deezer error: <message>`.
+
+| Zapytanie | Wybór |
+|---|---|
+| `isrc:GB45A1901419` | Peter Sandberg „Deep” (Deezer 621217102) |
+| `isrc:PLC592500078 LemON – Ptaki` | „Ptaki (Live)”: ISRC wygrywa z nazwą |
+| `isrc:ZZZZZ0000000 Peter Sandberg – Deep` | „Deep”, dopisek ` (ISRC not on Deezer, matched by name)` |
+| `isrc:ZZZZZ0000000` | pominięty: `ISRC not on Deezer` |
 
 Przykłady (`tests/test_deezer.py`, na żywo `tests/test_live.py`):
 
@@ -98,7 +115,7 @@ Wynik analizy utworu leży w `$XDG_CACHE_HOME/music-mcp/v1/<ID utworu z Deezera>
   ```json
   "music": { "command": "uv", "args": ["run", "--directory", "/home/m/projects/music-mcp", "music-mcp"] }
   ```
-- Deezer: `GET https://api.deezer.com/search` bez uwierzytelnienia; pola `data[].id`, `title`, `preview`, `artist.name`; odpowiedź z polem `error` kończy wyszukiwanie błędem `Deezer error: <message>`.
+- Deezer, bez uwierzytelnienia: `GET https://api.deezer.com/search` (pola `data[].id`, `title`, `preview`, `artist.name`) i `GET https://api.deezer.com/track/isrc:<ISRC>` (te same pola na najwyższym poziomie). Odpowiedź z polem `error` kończy wyszukiwanie błędem `Deezer error: <message>`, poza `error.code` 800 przy ISRC (§3.1.1).
 - Hugging Face: wagi `laion/larger_clap_music_and_speech` pobierane przy pierwszym użyciu do `~/.cache/huggingface`.
 - Zależności i wersje: `pyproject.toml`, `uv.lock`. `torch` z indeksu CPU. Essentia 2.1b6.dev1389 to jedyna wersja z kołem dla Pythona 3.12.
 
@@ -110,6 +127,7 @@ Wynik analizy utworu leży w `$XDG_CACHE_HOME/music-mcp/v1/<ID utworu z Deezera>
 
 - Na stdout serwera idzie wyłącznie JSON-RPC.
 - Identyfikator utworu z Deezera wchodzi do ścieżki cache dopiero po `int()`.
+- ISRC wchodzi do adresu zapytania dopiero po sprawdzeniu wzorca z §3.1.1.
 - Podgląd jest pobierany tylko z adresu `https` na hoście kończącym się na `.dzcdn.net`, bez podążania za przekierowaniami; inny adres to błąd `preview is not on Deezer's CDN: <host>`.
 - Na dysk nie trafia audio.
 - Serwer nie zmienia plików poza `~/.cache/music-mcp` i cache Hugging Face.
@@ -120,7 +138,6 @@ Wynik analizy utworu leży w `$XDG_CACHE_HOME/music-mcp/v1/<ID utworu z Deezera>
 ### Pytania
 1. Music Flamingo jako druga warstwa (opis słowny): kiedy i w jakim kształcie. Domyślnie: nie ma go, dopóki Maciej nie zdecyduje.
 2. Zdalne repo. Domyślnie: repo zostaje lokalne.
-3. ISRC jako wejście (dokładne dopasowanie nagrania). Domyślnie: nie, dopóki `spotify-mcp-server` nie wypisuje `external_ids.isrc` (D3).
 
 ### Flagi
 1. Tagi instrumentów trafiają, gdy jeden instrument dominuje (pianino, smyczki, saksofon). Przy zespole z wokalem wynik ciąży ku `electric guitar`: „Seafret – Atlantis” → `electric guitar 94%` (19.12.2026). Opis narzędzia `describe_track` mówi to klientowi (D16).
@@ -130,13 +147,15 @@ Wynik analizy utworu leży w `$XDG_CACHE_HOME/music-mcp/v1/<ID utworu z Deezera>
 5. Czas pierwszej analizy: 3,5 s na utwór na wolnej maszynie, 12 s przy obciążonym procesorze (50 utworów: 606 s, 18.12.2026). Przebieg 50 utworów na wolnej maszynie i zimne pobranie wag nie były mierzone.
 6. Zachowanie wpisu w `.mcp.json` na `laptop` nie było sprawdzane.
 7. Ładowanie CLAP-a wysyła zapytania do Hugging Face także przy wagach na dysku; praca bez sieci nie była sprawdzana.
+8. To samo nagranie ma w Deezerze różne ID zależnie od drogi: po ISRC 7 z 25 utworów z cache dostało inne ID niż po nazwie (19.12.2026). Cache trzyma ID (D8), więc takie nagranie liczy się drugi raz, a w `find_similar` z wzorcem po nazwie i kandydatem po ISRC wychodzi jako zwykły kandydat zamiast trafić do `Skipped`. Dwa ID potrafią mieć różne wycinki podglądu: „Peter Sandberg – Deep” po nazwie (Deezer 621226372) i `isrc:GB45A1901419` (Deezer 621217102) dały podobieństwo 0,781, pierwsze miejsce w rankingu (19.12.2026).
+9. Jaki odsetek ISRC ze Spotify Deezer zna, nie było mierzone: próba 25 z 25 używała ISRC wziętych z Deezera.
 
 ## 8. Weryfikacja
 
 ```
-uv run pytest                    # 31 testów logiki, bez sieci i modeli
-uv run pytest -m live            # 6 testów: Deezer i modele
+uv run pytest                    # 40 testów logiki, bez sieci i modeli
+uv run pytest -m live            # 9 testów: Deezer i modele
 uv run python scripts/smoke.py   # serwer przez stdio w środowisku z samym HOME i PATH
 ```
 
-`scripts/smoke.py` sprawdza: trzy narzędzia w `tools/list`; `describe_track("The Pogues – Fairytale of New York")` daje `Key: D major`, BPM w 110–117 i `Vocals: vocal` na pierwszym miejscu; `find_similar` na 10 kandydatach daje 9 pozycji i `"zzqxv bnmkq wpfjh": no results on Deezer` w `Skipped`; `match_description("instrumental piano, no vocals", …)` stawia „Peter Sandberg – Deep” wyżej niż „Taco Hemingway – FRASCATI” i „Kendrick Lamar – HUMBLE.”.
+`scripts/smoke.py` sprawdza: trzy narzędzia w `tools/list`; `describe_track("The Pogues – Fairytale of New York")` daje `Key: D major`, BPM w 110–117 i `Vocals: vocal` na pierwszym miejscu; `find_similar` na 10 kandydatach daje 9 pozycji i `"zzqxv bnmkq wpfjh": no results on Deezer` w `Skipped`; `match_description("instrumental piano, no vocals", …)` stawia „Peter Sandberg – Deep” wyżej niż „Taco Hemingway – FRASCATI” i „Kendrick Lamar – HUMBLE.”; `describe_track("isrc:GB45A1901419")` zaczyna się od `Matched: Peter Sandberg – Deep`.

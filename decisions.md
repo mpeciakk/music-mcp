@@ -13,7 +13,7 @@ Dlaczego: Maciej: „nowe repo ~/projects/music-mcp (nazwa do zmiany): osobny se
 Odrzucone: dopisanie do `spotify-mcp-server` (Node, a modele są w Pythonie).
 Źródło: Maciej w sesji vaulta (tam D3); nazwa serwera `music` to propozycja z planu, zatwierdzona z planem.
 
-## D3 – Utwór jako napis, luźne zapytanie do Deezera (2026-12-17) · changed by D13, D14 (wybór wyniku, brak wyników)
+## D3 – Utwór jako napis, luźne zapytanie do Deezera (2026-12-17) · changed by D13, D14 (wybór wyniku, brak wyników), D17 (ISRC jako wejście)
 Kontekst: serwer `spotify` nie zwraca ISRC; ścisłe zapytanie `artist:"…" track:"…"` nie znalazło 5 z 10 utworów w teście z notatki vaulta.
 Decyzja: utwór to napis „wykonawca – tytuł”, szukany luźnym zapytaniem; pierwszy wynik z podglądem wygrywa, a odpowiedź pokazuje dopasowanie.
 Odrzucone: ISRC albo ID Spotify jako wejście (sesja vaulta ich nie ma; potwierdzone ponownie 2026-12-19, `spotify-mcp-server` nie wypisuje `external_ids`).
@@ -98,3 +98,11 @@ Decyzja: szablon „This music features {}” dla instrumentów i zastrzeżenie 
 Dlaczego: sześć sformułowań na 17 utworach nie usuwa błędu; ten szablon poprawia kilka wyników.
 Odrzucone: ocena każdego instrumentu osobno, „jest” kontra „nie ma” (CLAP nie rozumie przeczenia: Einaudi „piano 18%”); samo zastrzeżenie; usunięcie grupy.
 Źródło: Maciej: „tak” w sesji vaulta, „2” w panelu sesji projektu; commit 7fbd160.
+
+## D17 – ISRC jako wejście (2026-12-19) · accepted
+Kontekst: szukanie po nazwie zgaduje wersję nagrania; Spotify zna ISRC granego nagrania, a Deezer oddaje utwór po ISRC. `spotify-mcp-server` zaczyna wypisywać ISRC w osobnej zmianie.
+Decyzja: napis utworu może zaczynać się od `isrc:<ISRC>`, z nazwą opcjonalną po spacji; wtedy podgląd idzie z Deezera po ISRC. Gdy Deezer nie zna ISRC: z nazwą szukanie po nazwie z dopiskiem, bez nazwy `Skipped`. Klucz cache zostaje przy ID z Deezera (D8).
+Dlaczego: Maciej: „dobra to deezer moze zostac, mozemy zrobic isrc”; przedrostek nie zmienia parametrów narzędzi.
+Odrzucone: obiekty `{name, isrc}` w `candidates` (zmiana schematu trzech narzędzi); zawsze `Skipped` przy nieznanym ISRC (klient musiałby ponawiać po nazwie); klucz cache po ISRC (zmienia D8 i unieważnia cache).
+Konsekwencje: to samo nagranie może mieć dwa wpisy w cache pod różnymi ID (spec §7, flaga 8).
+Źródło: Maciej w sesji vaulta; „tak” na trzy rekomendacje w panelu sesji projektu.

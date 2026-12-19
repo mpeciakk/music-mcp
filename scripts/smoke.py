@@ -69,6 +69,9 @@ async def main() -> None:
             matched = ranked(await call(session, "match_description", {"description": "instrumental piano, no vocals", "candidates": LIST_A}))
             assert place(matched, "Peter Sandberg – Deep") < place(matched, "Taco Hemingway – FRASCATI")
             assert place(matched, "Peter Sandberg – Deep") < place(matched, "Kendrick Lamar – HUMBLE.")
+
+            by_isrc = await call(session, "describe_track", {"track": "isrc:GB45A1901419"})
+            assert by_isrc.startswith("Matched: Peter Sandberg – Deep"), by_isrc
     print("smoke: ok")
 
 

@@ -8,12 +8,12 @@ from mcp.server.mcpserver.exceptions import ToolError
 from music_mcp import analysis, deezer, tools, tracks
 
 LIBRARY = {
-    "seed": {"id": 1, "artist": "Seed", "title": "Song", "embedding": [1.0, 0.0], "title_only": False},
-    "near": {"id": 2, "artist": "Near", "title": "Song (Remastered)", "embedding": [0.8, 0.6], "title_only": False},
-    "far": {"id": 3, "artist": "Far", "title": "Song", "embedding": [0.0, 1.0], "title_only": False},
-    "opposite": {"id": 4, "artist": "Opposite", "title": "Song", "embedding": [-1.0, 0.0], "title_only": False},
-    "by title": {"id": 5, "artist": "Someone", "title": "Else", "embedding": [0.6, 0.8], "title_only": True},
-    "near (live)": {"id": 2, "artist": "Near", "title": "Song (Remastered)", "embedding": [0.8, 0.6], "title_only": False},
+    "seed": {"id": 1, "artist": "Seed", "title": "Song", "embedding": [1.0, 0.0], "note": ""},
+    "near": {"id": 2, "artist": "Near", "title": "Song (Remastered)", "embedding": [0.8, 0.6], "note": ""},
+    "far": {"id": 3, "artist": "Far", "title": "Song", "embedding": [0.0, 1.0], "note": ""},
+    "opposite": {"id": 4, "artist": "Opposite", "title": "Song", "embedding": [-1.0, 0.0], "note": ""},
+    "by title": {"id": 5, "artist": "Someone", "title": "Else", "embedding": [0.6, 0.8], "note": "matched by title only"},
+    "near (live)": {"id": 2, "artist": "Near", "title": "Song (Remastered)", "embedding": [0.8, 0.6], "note": ""},
 }
 
 
@@ -103,3 +103,4 @@ def test_match_found_by_title_only_is_marked():
 
     assert '2. 0.600 Someone – Else (matched by title only) (asked: "by title")' in text
     assert "matched by title only" not in text.split("\n")[1]
+

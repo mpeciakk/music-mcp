@@ -2,7 +2,7 @@ import pytest
 
 from music_mcp import analysis, cache, deezer, tracks
 
-MATCH = {"id": 674162, "artist": "The Pogues", "title": "Fairytale of New York", "preview": "https://example.invalid/a.mp3", "title_only": False}
+MATCH = {"id": 674162, "artist": "The Pogues", "title": "Fairytale of New York", "preview": "https://example.invalid/a.mp3", "note": ""}
 ANALYSED = {"embedding": [1.0, 0.0], "seconds": 30, "bpm": 110.5, "bpm_confidence": 0.8, "key": "D major", "key_strength": 0.96}
 
 
