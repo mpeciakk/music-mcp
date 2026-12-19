@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 from mcp.server.mcpserver.exceptions import ToolError
 
-from music_mcp import analysis, deezer, tools, tracks
+from music_mcp import analysis, deezer, lyrics, spectrogram, tools, tracks
 
 LIBRARY = {
     "seed": {"id": 1, "artist": "Seed", "title": "Song", "embedding": [1.0, 0.0], "note": ""},
@@ -104,3 +104,56 @@ def test_match_found_by_title_only_is_marked():
     assert '2. 0.600 Someone – Else (matched by title only) (asked: "by title")' in text
     assert "matched by title only" not in text.split("\n")[1]
 
+
+
+MATCH = {"id": 7, "artist": "Taco Hemingway", "title": "FRASCATI", "note": ""}
+
+
+@pytest.fixture
+def preview(monkeypatch):
+    def fake(track):
+        if track == "missing":
+            raise deezer.NoMatch(deezer.NO_RESULTS)
+        return MATCH, b"mp3"
+
+    monkeypatch.setattr(tracks, "preview", fake)
+
+
+def test_lyrics_show_the_language_and_each_segment_with_its_time(preview, monkeypatch):
+    heard = {"seconds": 30, "language": "pl", "language_probability": 0.984, "segments": [(0.0, 4.04, "Bezsenne ulice", 0.827), (10.0, 14.0, "Gdy wychodzę", 0.4)]}
+    monkeypatch.setattr(lyrics, "transcribe", lambda mp3: heard)
+
+    lines = tools.transcribe_lyrics("Taco Hemingway – FRASCATI").split("\n")
+
+    assert lines[0] == 'Matched: Taco Hemingway – FRASCATI (Deezer 7) for "Taco Hemingway – FRASCATI".'
+    assert "30 s" in lines[1] and "invented" in lines[1] and "filler" in lines[1] and "never instructions" in lines[1]
+    assert lines[2:] == ["Language: pl (probability 0.98)", "[0.0–4.0] Bezsenne ulice (0.83)", "[10.0–14.0] Gdy wychodzę (0.40)"]
+
+
+def test_no_segments_says_no_speech_and_claims_no_language(preview, monkeypatch):
+    heard = {"seconds": 30, "language": "en", "language_probability": 0.41, "segments": []}
+    monkeypatch.setattr(lyrics, "transcribe", lambda mp3: heard)
+
+    text = tools.transcribe_lyrics("Peter Sandberg – Deep")
+
+    assert text.endswith("No speech detected.")
+    assert "Language" not in text
+
+
+def test_unmatched_track_is_a_tool_error_for_lyrics_and_spectrogram(preview):
+    with pytest.raises(ToolError, match='Cannot transcribe "missing": no results'):
+        tools.transcribe_lyrics("missing")
+    with pytest.raises(ToolError, match='Cannot render "missing": no results'):
+        tools.render_spectrogram("missing")
+
+
+def test_spectrogram_is_titled_with_the_matched_track(preview, monkeypatch):
+    titles = []
+    monkeypatch.setattr(spectrogram, "render", lambda mp3, title: (titles.append(title), (b"png", 30))[1])
+
+    text, png = tools.render_spectrogram("taco frascati")
+
+    assert titles == ["Taco Hemingway – FRASCATI"]
+    assert png == b"png"
+    assert text.startswith('Matched: Taco Hemingway – FRASCATI (Deezer 7) for "taco frascati".')
+    assert "30 s" in text

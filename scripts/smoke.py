@@ -1,4 +1,5 @@
 import asyncio
+import base64
 import os
 import re
 import shutil
@@ -55,7 +56,7 @@ async def main() -> None:
             await session.initialize()
             print(f"initialize: {time.time() - started:.1f} s")
             names = sorted(tool.name for tool in (await session.list_tools()).tools)
-            assert names == ["describe_track", "find_similar", "match_description"], names
+            assert names == ["describe_track", "find_similar", "match_description", "render_spectrogram", "transcribe_lyrics"], names
 
             described = await call(session, "describe_track", {"track": SEED})
             assert "Key: D major" in described
@@ -72,6 +73,16 @@ async def main() -> None:
 
             by_isrc = await call(session, "describe_track", {"track": "isrc:GB45A1901419"})
             assert by_isrc.startswith("Matched: Peter Sandberg – Deep"), by_isrc
+
+            rapped = await call(session, "transcribe_lyrics", {"track": "Taco Hemingway – FRASCATI"})
+            assert "Language: pl" in rapped, rapped
+
+            picture = await session.call_tool("render_spectrogram", {"track": "isrc:GB45A1901419"})
+            text, image = picture.content
+            print(f"--- render_spectrogram\n{text.text}\n{image.mime_type}, {len(image.data)} base64 characters\n")
+            assert text.text.startswith("Matched: Peter Sandberg – Deep")
+            assert image.mime_type == "image/png"
+            assert base64.b64decode(image.data)[:8] == b"\x89PNG\r\n\x1a\n"
     print("smoke: ok")
 
 

@@ -13,3 +13,8 @@ def lookup(track: str) -> dict:
         }
         cache.store(record)
     return {**record, "note": match["note"]}
+
+
+def preview(track: str) -> tuple[dict, bytes]:
+    match = deezer.find(track)
+    return match, deezer.download(match["preview"])

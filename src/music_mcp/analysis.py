@@ -59,13 +59,17 @@ def logit_scale() -> float:
     return float(_clap()[0].logit_scale_a.exp().detach())
 
 
-def analyse(mp3: bytes) -> dict:
+def decode(mp3: bytes, *sample_rates: int) -> list[np.ndarray]:
     es = _essentia()
     with tempfile.NamedTemporaryFile(suffix=".mp3") as file:
         file.write(mp3)
         file.flush()
-        clap_audio = es.MonoLoader(filename=file.name, sampleRate=CLAP_SAMPLE_RATE)()
-        essentia_audio = es.MonoLoader(filename=file.name, sampleRate=ESSENTIA_SAMPLE_RATE)()
+        return [es.MonoLoader(filename=file.name, sampleRate=rate)() for rate in sample_rates]
+
+
+def analyse(mp3: bytes) -> dict:
+    es = _essentia()
+    clap_audio, essentia_audio = decode(mp3, CLAP_SAMPLE_RATE, ESSENTIA_SAMPLE_RATE)
     bpm, _beats, bpm_confidence, _estimates, _intervals = es.RhythmExtractor2013(method="multifeature")(essentia_audio)
     key, scale, key_strength = es.KeyExtractor()(essentia_audio)
     return {

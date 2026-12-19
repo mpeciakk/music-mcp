@@ -26,7 +26,7 @@ Odrzucone: librespot (ryzyko bana konta, kopie utworów na dysku).
 Konsekwencje: BPM, tonacja i tagi dotyczą wycinka, nie całego utworu.
 Źródło: propozycja sesji vaulta, zatwierdzona z planem.
 
-## D5 – Trzy narzędzia, odpowiedź po angielsku (2026-12-17) · accepted
+## D5 – Trzy narzędzia, odpowiedź po angielsku (2026-12-17) · changed by D19, D20 (dwa nowe narzędzia, obraz w odpowiedzi)
 Decyzja: `describe_track`, `find_similar`, `match_description`; tylko odczyt; jeden blok tekstu po angielsku.
 Dlaczego: trzy pytania z briefu mają różne wejścia; angielski jak w `wow-mcp`.
 Odrzucone: jedno narzędzie z trybem.
@@ -113,3 +113,19 @@ Decyzja: Music Flamingo nie wchodzi do projektu.
 Dlaczego: Maciej, na pytanie „a flamingo realnie cos da?” i odpowiedź sesji vaulta: „imo bez sensu”.
 Odrzucone: druga warstwa z opisem słownym (argument za: niszowe utwory z wokalem, o których model językowy nic nie wie).
 Źródło: Maciej w sesji vaulta, przekazane przez sesję vaulta; warunku powrotu nie podał.
+
+## D19 – Tekst utworu z Whispera (2026-12-19) · accepted
+Kontekst: sesja vaulta zaproponowała trzy dodatki: tekst z Whispera, spektrogram i akordy. W jej teście Whisper `small` czytał rap i czysty wokal, a śpiewu w gęstym miksie nie.
+Decyzja: narzędzie `transcribe_lyrics`: Whisper `small` przez `faster-whisper` na całym miksie podglądu, bez cache; każdy segment z `exp(avg_logprob)`, żaden nie jest odrzucany. Akordów i melodii nie ma.
+Dlaczego: Maciej wybrał wariant „a” (tekst i spektrogram, bez akordów). Wagi `small` były już na dysku, a zestaw był sprawdzony na `pc`.
+Odrzucone: Whisper z `transformers` (pobieranie 1 GB wag stało 9 minut, pewność języka trzeba liczyć ręcznie); filtr VAD (z 10 utworów z wokalem zostawił tekst w 2); odrzucanie segmentów progiem (zmyślone „You” i prawdziwy wers z „HUMBLE.” mają tę samą liczbę 0,45); tekst w cache (zmienia D8, fragmenty tekstów na dysku).
+Konsekwencje: nowa zależność `faster-whisper`; każde wywołanie liczy od nowa.
+Źródło: Maciej: „a” w sesji vaulta; „2 tak”, „3 tak” w panelu sesji projektu.
+
+## D20 – Spektrogram jako obraz (2026-12-19) · accepted
+Kontekst: Claude przyjmuje obrazy; w ślepym teście sesji vaulta dopasował 5 z 5 spektrogramów do tytułów.
+Decyzja: narzędzie `render_spectrogram` zwraca PNG 1600×600 w odpowiedzi MCP, z parametrami obrazu z tamtego testu; bez pliku na dysku i bez cache.
+Dlaczego: obraz w odpowiedzi dociera do modelu bez dodatkowego kroku (sprawdzone w Claude Code 2.1.332).
+Odrzucone: ścieżka do pliku PNG (dodatkowy odczyt i pliki do sprzątania); `librosa` (pasma mel liczy zainstalowany `transformers.audio_utils`).
+Konsekwencje: nowa zależność `matplotlib`.
+Źródło: jak D19.

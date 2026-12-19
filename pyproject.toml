@@ -10,6 +10,8 @@ dependencies = [
     "torch>=2.4",
     "transformers>=4.44",
     "numpy>=1.26",
+    "faster-whisper>=1.0",
+    "matplotlib>=3.8",
 ]
 
 [project.scripts]

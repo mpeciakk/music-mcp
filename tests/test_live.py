@@ -1,6 +1,6 @@
 import pytest
 
-from music_mcp import cache, deezer, tracks
+from music_mcp import cache, deezer, lyrics, tracks
 
 pytestmark = pytest.mark.live
 
@@ -49,6 +49,16 @@ def test_isrc_deezer_does_not_know_falls_back_to_the_name():
     match = deezer.find("isrc:ZZZZZ0000000 Peter Sandberg – Deep")
 
     assert (match["title"], match["note"]) == ("Deep", "ISRC not on Deezer, matched by name")
+
+
+def test_polish_rap_is_heard_as_polish_with_words():
+    _, mp3 = tracks.preview("Taco Hemingway – FRASCATI")
+
+    heard = lyrics.transcribe(mp3)
+
+    assert heard["language"] == "pl"
+    assert len(heard["segments"]) >= 3
+    assert all(0 < probability <= 1 for _, _, _, probability in heard["segments"])
 
 
 def test_frascati_is_134_to_136_bpm():
