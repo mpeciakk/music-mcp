@@ -141,7 +141,7 @@ Czysty ton 200, 1600 i 6400 Hz jest najjaśniejszy w paśmie o środku w granica
   "music": { "command": "uv", "args": ["run", "--directory", "/home/m/projects/music-mcp", "music-mcp"] }
   ```
 - Deezer, bez uwierzytelnienia: `GET https://api.deezer.com/search` (pola `data[].id`, `title`, `preview`, `artist.name`) i `GET https://api.deezer.com/track/isrc:<ISRC>` (te same pola na najwyższym poziomie). Odpowiedź z polem `error` kończy wyszukiwanie błędem `Deezer error: <message>`, poza `error.code` 800 przy ISRC (§3.1.1).
-- Hugging Face: wagi `laion/larger_clap_music_and_speech` i `Systran/faster-whisper-small` pobierane przy pierwszym użyciu do `~/.cache/huggingface`.
+- Hugging Face: wagi `laion/larger_clap_music_and_speech` (1,6 GB: `transformers` pobiera `pytorch_model.bin` i `model.safetensors`) i `Systran/faster-whisper-small` (0,5 GB) pobierane przy pierwszym użyciu do `~/.cache/huggingface`.
 - Zależności i wersje: `pyproject.toml`, `uv.lock`. `torch` z indeksu CPU. Essentia 2.1b6.dev1389 to jedyna wersja z kołem dla Pythona 3.12.
 
 ## 5. Architektura
@@ -166,7 +166,7 @@ Czysty ton 200, 1600 i 6400 Hz jest najjaśniejszy w paśmie o środku w granica
 2. Tag gatunku zależy od sformułowania etykiet; tag wokalu dotyczy podglądu, więc piosenka może wyjść jako instrumentalna („LemON – Ptaki” → `instrumental 76%`, 19.12.2026).
 3. Gdy Deezer ma w pierwszych 5 wynikach tylko wersje z dopiskiem, analizowana jest pierwsza: „Republika – Biała flaga” → „(Live)” (19.12.2026).
 4. Dopasowanie samym tytułem może trafić utwór innego wykonawcy; kandydat dopasowany tak do utworu wzorcowego stoi w `Skipped` bez dopisku o tytule.
-5. Czas pierwszej analizy: 3,5 s na utwór na wolnej maszynie, 12 s przy obciążonym procesorze (50 utworów: 606 s, 18.12.2026). Przebieg 50 utworów na wolnej maszynie i zimne pobranie wag nie były mierzone.
+5. Czas pierwszej analizy: 3,5 s na utwór na wolnej maszynie, 12 s przy obciążonym procesorze (50 utworów: 606 s, 18.12.2026). Przebieg 50 utworów na wolnej maszynie nie był mierzony. Zimne pobranie wag: CLAP 45 s, Whisper 45 s (19.12.2026, łącze `pc`).
 6. Zachowanie wpisu w `.mcp.json` na `laptop` nie było sprawdzane.
 7. Ładowanie CLAP-a wysyła zapytania do Hugging Face także przy wagach na dysku; praca bez sieci nie była sprawdzana.
 8. To samo nagranie ma w Deezerze różne ID zależnie od drogi: po ISRC 7 z 25 utworów z cache dostało inne ID niż po nazwie (19.12.2026). Cache trzyma ID (D8), więc takie nagranie liczy się drugi raz, a w `find_similar` z wzorcem po nazwie i kandydatem po ISRC wychodzi jako zwykły kandydat zamiast trafić do `Skipped`. Dwa ID potrafią mieć różne wycinki podglądu: „Peter Sandberg – Deep” po nazwie (Deezer 621226372) i `isrc:GB45A1901419` (Deezer 621217102) dały podobieństwo 0,781, pierwsze miejsce w rankingu (19.12.2026).

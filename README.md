@@ -18,7 +18,7 @@ Every answer names the Deezer track that was analysed. A candidate Deezer cannot
 
 ### How a track is matched
 
-- With `isrc:`, the server asks Deezer for that recording and guesses nothing. If Deezer does not know the code, it searches by the name and marks the match `(ISRC not on Deezer, matched by name)`. Without a name the track is skipped.
+- With `isrc:`, the server asks Deezer for that recording and guesses nothing. If Deezer does not know the code, it searches by the name and marks the match `(ISRC not on Deezer, matched by name)`. Without a name there is nothing to search for: a candidate is skipped and a single-track tool returns an error.
 - Without an ISRC, the server searches Deezer for `artist title`. The first result with a preview sets the artist. Among that artist's recordings in the first five results, the one whose bracketed notes agree with the query wins: a query without `(Live)` gets the studio recording, a query with `(Edit)` gets the edit. `(feat. …)` and `(Remastered …)` do not count as a different version.
 - If the search returns nothing, the server searches again by title alone and marks the match `(matched by title only)`. The artist can then be a different one.
 
@@ -56,7 +56,7 @@ Tested on Linux x86_64 only. Essentia publishes no wheel for Linux on aarch64.
      }
    }
    ```
-4. Call a tool. The first call that needs a model downloads it from Hugging Face into `~/.cache/huggingface`: 776 MB for CLAP, 484 MB for Whisper `small`.
+4. Call a tool. The first call that needs a model downloads it from Hugging Face into `~/.cache/huggingface`: 1.6 GB for CLAP and 0.5 GB for Whisper `small`.
 
 No GPU and no API key are needed. The server talks to the public Deezer API and to Hugging Face.
 

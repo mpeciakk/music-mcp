@@ -118,7 +118,7 @@ Odrzucone: druga warstwa z opisem słownym (argument za: niszowe utwory z wokale
 Kontekst: sesja vaulta zaproponowała trzy dodatki: tekst z Whispera, spektrogram i akordy. W jej teście Whisper `small` czytał rap i czysty wokal, a śpiewu w gęstym miksie nie.
 Decyzja: narzędzie `transcribe_lyrics`: Whisper `small` przez `faster-whisper` na całym miksie podglądu, bez cache; każdy segment z `exp(avg_logprob)`, żaden nie jest odrzucany. Akordów i melodii nie ma.
 Dlaczego: Maciej wybrał wariant „a” (tekst i spektrogram, bez akordów). Wagi `small` były już na dysku, a zestaw był sprawdzony na `pc`.
-Odrzucone: Whisper z `transformers` (pobieranie 1 GB wag stało 9 minut, pewność języka trzeba liczyć ręcznie); filtr VAD (z 10 utworów z wokalem zostawił tekst w 2); odrzucanie segmentów progiem (zmyślone „You” i prawdziwy wers z „HUMBLE.” mają tę samą liczbę 0,45); tekst w cache (zmienia D8, fragmenty tekstów na dysku).
+Odrzucone: Whisper z `transformers` (sonda na 4 podglądach nie skończyła się w 9 minut, przyczyna niesprawdzona; pewność języka trzeba liczyć ręcznie); filtr VAD (z 10 utworów z wokalem zostawił tekst w 2); odrzucanie segmentów progiem (zmyślone „You” i prawdziwy wers z „HUMBLE.” mają tę samą liczbę 0,45); tekst w cache (zmienia D8, fragmenty tekstów na dysku).
 Konsekwencje: nowa zależność `faster-whisper`; każde wywołanie liczy od nowa.
 Źródło: Maciej: „a” w sesji vaulta; „2 tak”, „3 tak” w panelu sesji projektu.
 
