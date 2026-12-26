@@ -17,13 +17,14 @@ przed zmianą i zanim zapytasz użytkownika o coś, co spec może rozstrzygać.
 ## Katalog `.flow/`
 
 `.flow/` to warsztat autora: plany zmian przygotowane z Claude Code. To
-historia; źródłem prawdy o stanie projektu jest spec.
+historia; źródłem prawdy o stanie projektu jest spec. Repo jest publiczne,
+więc cały katalog zostaje na dysku autora, poza gitem.
 
 - `.flow/plans/RRRR-MM-DD-<zmiana>.md` – plan jednej zmiany według stanu
   z chwili planowania: decyzje, zadania i sekcja `## Rulings` z rozstrzygnięciami
   z pracy. Czytaj go, gdy szukasz, dlaczego zmianę zrobiono. Może opisywać
   stan, którego już nie ma.
 - `.flow/probes/`, `.flow/reviews/` – sondy i recenzje: dowody dla decyzji.
-- `.flow/run/` – lokalny stan narzędzia autora, poza gitem.
+- `.flow/run/` – lokalny stan narzędzia autora.
 
 Nie edytuj tych plików i nie twórz tam własnych planów.

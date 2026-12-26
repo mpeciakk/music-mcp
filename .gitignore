@@ -1,4 +1,4 @@
-.flow/run/
+.flow/
 .venv/
 __pycache__/
 
